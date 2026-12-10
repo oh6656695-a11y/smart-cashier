@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="كاشير ذكي: نظام نقاط بيع عربي للمحلات الصغيرة يعمل بدون إنترنت، بإدخال صوتي عربي وباركود ومخزون وتقارير.">
+<title>كاشير ذكي — نظام نقاط بيع بالعربي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+    <div class="brand-text">
+      <strong id="shopNameLabel">كاشير ذكي</strong>
+      <small id="todayLabel"></small>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span class="chip" id="netChip" title="حالة الاتصال">●</span>
+    <span class="chip" id="syncChip" title="حالة المزامنة" hidden>مزامنة</span>
+    <button class="btn btn-ghost" id="btnInstall" hidden>ثبّت التطبيق</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ كاشير ============ -->
+  <section class="view" id="view-pos" data-view="pos">
+    <div class="pos-wrap">
+      <div class="pos-main">
+        <div class="pos-tools">
+          <div class="search-row">
+            <input id="posSearch" class="input" type="search" placeholder="ابحث عن صنف أو اكتب أول حروفه…" autocomplete="off">
+            <button id="btnScan" class="btn btn-soft btn-icon" title="مسح باركود بالكاميرا">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+            باركود</button>
+          </div>
+
+          <div class="voice-box" id="voiceBox">
+            <button id="btnMic" class="btn-mic" aria-label="إضافة بالصوت">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>
+            </button>
+            <div class="voice-info">
+              <div class="voice-hint" id="voiceHint">اضغط الميكروفون واطلب بصوتك: «اتنين شاي وواحد قهوة»</div>
+              <div class="voice-live" id="voiceLive" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="type-box">
+            <input id="quickType" class="input" placeholder="أو اكتب الطلب: ٢ شاي و ١ قهوة" autocomplete="off">
+            <button id="btnQuickAdd" class="btn btn-primary">أضف</button>
+          </div>
+
+          <div class="cats" id="catTabs"></div>
+        </div>
+        <div class="grid-products" id="productGrid"></div>
+      </div>
+
+      <aside class="pos-cart" id="cartPanel" aria-label="الفاتورة الحالية">
+        <div class="cart-head">
+          <h2>الفاتورة <span id="cartCount" class="pill">0</span></h2>
+          <button class="btn btn-ghost btn-sm" id="btnClearCart">مسح</button>
+          <button class="btn btn-ghost btn-sm cart-close" id="btnCloseCart" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-foot">
+          <div class="row"><span>الإجمالي</span><strong id="cartTotal">0 ج.م</strong></div>
+          <div class="cart-actions">
+            <button class="btn btn-primary btn-lg" id="btnPay">تحصيل الدفع</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="cart-bar" id="cartBar">
+      <div class="cart-bar-info"><span id="cartBarCount">0 صنف</span> · <strong id="cartBarTotal">0 ج.م</strong></div>
+      <button class="btn btn-primary" id="btnOpenCart">عرض الفاتورة</button>
+    </div>
+  </section>
+
+  <!-- ============ المنتجات ============ -->
+  <section class="view" id="view-products" data-view="products" hidden>
+    <div class="view-head">
+      <h2>الأصناف</h2>
+      <div class="view-head-actions">
+        <input id="prodSearch" class="input input-sm" type="search" placeholder="بحث…">
+        <button class="btn btn-primary" id="btnAddProduct">+ صنف جديد</button>
+      </div>
+    </div>
+    <div id="productsList" class="list"></div>
+  </section>
+
+  <!-- ============ المخزون ============ -->
+  <section class="view" id="view-stock" data-view="stock" hidden>
+    <div class="view-head">
+      <h2>المخزون</h2>
+      <div class="view-head-actions">
+        <button class="btn btn-soft" id="btnBarcodeSheet">بطاقات الباركود</button>
+      </div>
+    </div>
+    <div id="lowStockBox"></div>
+    <div id="stockList" class="list"></div>
+    <h3 class="section-title">آخر حركات المخزون</h3>
+    <div id="movementsList" class="list list-compact"></div>
+  </section>
+
+  <!-- ============ التقارير ============ -->
+  <section class="view" id="view-reports" data-view="reports" hidden>
+    <div class="view-head">
+      <h2>التقارير</h2>
+      <div class="view-head-actions">
+        <button class="btn btn-soft" id="btnExportCsv">تصدير CSV</button>
+      </div>
+    </div>
+    <div class="tabs" id="rangeTabs">
+      <button class="tab active" data-range="today">اليوم</button>
+      <button class="tab" data-range="week">آخر ٧ أيام</button>
+      <button class="tab" data-range="month">آخر ٣٠ يوم</button>
+      <button class="tab" data-range="all">الكل</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <h3>المبيعات يوم بيوم</h3>
+      <div id="chartDays" class="chart"></div>
+    </div>
+    <div class="card">
+      <h3>أوقات البيع (بالساعة)</h3>
+      <div id="chartHours" class="chart"></div>
+    </div>
+    <div class="card">
+      <h3>أكثر الأصناف مبيعًا</h3>
+      <div id="topItems"></div>
+    </div>
+    <div class="card">
+      <h3>طرق الدفع</h3>
+      <div id="paymentsBreak"></div>
+    </div>
+    <h3 class="section-title">آخر الفواتير</h3>
+    <div id="salesList" class="list list-compact"></div>
+  </section>
+
+  <!-- ============ الإعدادات ============ -->
+  <section class="view" id="view-settings" data-view="settings" hidden>
+    <div class="view-head"><h2>الإعدادات</h2></div>
+
+    <div class="card">
+      <h3>بيانات المحل</h3>
+      <label class="field"><span>اسم المحل</span><input id="setShopName" class="input"></label>
+      <label class="field"><span>حد التنبيه الافتراضي للمخزون</span><input id="setLowStock" class="input" type="number" min="0" step="1"></label>
+      <label class="field"><span>رقم واتساب المحل (يظهر في الفاتورة)</span><input id="setPhone" class="input" inputmode="tel"></label>
+      <button class="btn btn-primary" id="btnSaveSettings">حفظ</button>
+    </div>
+
+    <div class="card">
+      <h3>المزامنة السحابية (اختياري)</h3>
+      <p class="muted">النظام شغال أوفلاين بالكامل. لو حطيت رابط مزامنة، كل فاتورة بتتحفظ في الطابور وبتتبعت أول ما النت يرجع.</p>
+      <label class="field"><span>رابط المزامنة</span><input id="setSyncUrl" class="input" placeholder="https://script.google.com/macros/s/…/exec" dir="ltr"></label>
+      <div class="row gap">
+        <button class="btn btn-soft" id="btnSyncNow">جرّب المزامنة الآن</button>
+        <span class="muted" id="syncInfo"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>النسخ الاحتياطي</h3>
+      <div class="row gap">
+        <button class="btn btn-soft" id="btnBackup">تنزيل نسخة (JSON)</button>
+        <button class="btn btn-soft" id="btnRestore">استرجاع نسخة</button>
+        <input type="file" id="fileRestore" accept="application/json" hidden>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>بيانات العرض</h3>
+      <p class="muted">بيانات تجريبية لمحل مصري (مشروبات وساندوتشات وحلويات) + مبيعات آخر ١٤ يوم عشان التقارير تبان في المناقشة.</p>
+      <div class="row gap">
+        <button class="btn btn-soft" id="btnSeedDemo">تحميل البيانات التجريبية</button>
+        <button class="btn btn-danger" id="btnWipe">مسح كل البيانات</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>عن النظام</h3>
+      <p class="muted">كاشير ذكي — مشروع تخرج، نظام نقاط بيع عربي للمحلات الصغيرة. يعمل بدون إنترنت بعد أول تحميل.</p>
+      <div class="row gap">
+        <a class="btn btn-soft" href="docs.html">التوثيق الكامل</a>
+        <button class="btn btn-soft" id="btnInstall2">تثبيت على الجهاز</button>
+      </div>
+      <p class="muted small" id="appVersion"></p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottomnav" id="bottomNav">
+  <button class="navbtn active" data-nav="pos"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>كاشير</button>
+  <button class="navbtn" data-nav="products"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>الأصناف</button>
+  <button class="navbtn" data-nav="stock"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4L12 22l-9-9V4a1 1 0 0 1 1-1h9l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></span>المخزون</button>
+  <button class="navbtn" data-nav="reports"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>التقارير</button>
+  <button class="navbtn" data-nav="settings"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>الإعدادات</button>
+</nav>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div id="receiptArea" class="receipt-area" aria-hidden="true"></div>
+
+<script src="zxing.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
